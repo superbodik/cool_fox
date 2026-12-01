@@ -185,7 +185,20 @@ enum Console {
 }
 
 fn main() -> Result<()> {
+    // This fork's defaults (victory_core::defaults), before anything reads
+    // the environment.
+    // SAFETY: first thing in `main`: no other thread runs yet.
+    let fork_defaults = unsafe { victory_core::defaults::apply() };
     victory_core::logging::init("info");
+    // At warn, which the launchers log (VICTORY_LOG=warn).
+    for d in &fork_defaults {
+        tracing::warn!(
+            name = d.name,
+            value = d.value,
+            why = d.why,
+            "fork default set (VICTORY_FORK_DEFAULTS=0: none)"
+        );
+    }
     // The audio recorder `run` starts for `VICTORY_AUDIO_CAPTURE`.
     #[cfg(all(windows, feature = "diagnostics"))]
     if victory_hle::modules::audio::capture::child() {
