@@ -46,7 +46,11 @@ jobs:
           New-Item -ItemType Directory -Force (Join-Path $stage 'target\release') | Out-Null
 
           Copy-Item 'target\release\victory.exe' (Join-Path $stage 'target\release\victory.exe')
-          Copy-Item 'Play-VIctory*.cmd' $stage
+          Copy-Item 'Play-*.cmd' $stage
+          # superbodik's fork: its notes, and the hash list Play-RTX4050.cmd turbo reads.
+          Copy-Item 'FORK.md' $stage
+          New-Item -ItemType Directory -Force (Join-Path $stage 'scripts') | Out-Null
+          Copy-Item 'scripts\rt_work_off_hashes.txt' (Join-Path $stage 'scripts\rt_work_off_hashes.txt')
           Copy-Item 'victory.example.toml' $stage
           Copy-Item 'LICENSE' $stage
           Copy-Item 'README.md' $stage
