@@ -12,6 +12,11 @@ rem                             decal heap's defrag left out
 rem   Play-RTX4050.cmd warm     no game: make ahead of play the pipelines
 rem                             earlier runs drew with (less stutter). Once
 rem                             after a run, and again after each update.
+rem   Play-RTX4050.cmd diag     play with the diagnostics build
+rem                             (target\diag): every few seconds the log
+rem                             tells where the memory is (by kind, and a
+rem                             map), page faults, and what the title's
+rem                             threads spend their time on. For reports.
 rem
 rem Any VICTORY_* variable already set wins over the values below.
 rem FPS: in the game window's title. Log: logs\session-*.log beside this file.
@@ -23,6 +28,7 @@ if "%_mode%"=="" set "_mode=normal"
 if /i "%_mode%"=="normal" goto :mode_ok
 if /i "%_mode%"=="turbo" goto :mode_ok
 if /i "%_mode%"=="warm" goto :mode_ok
+if /i "%_mode%"=="diag" goto :mode_ok
 goto :usage
 :mode_ok
 
@@ -39,6 +45,7 @@ if defined _cfg_game_dir set "VICTORY_GAME_DIR=%_cfg_game_dir:'=%"
 if not defined VICTORY_GAME_DIR set "VICTORY_GAME_DIR=D:\Grand Theft Auto VI\Game"
 if not exist "%VICTORY_GAME_DIR%\game_scarlett_master.exe" goto :no_game
 set "runner=%_here%target\release\victory.exe"
+if /i "%_mode%"=="diag" set "runner=%_here%target\diag\victory.exe"
 if not exist "%runner%" goto :no_runner
 
 rem --- The crash at +0x23cf683 (this fork's victory.exe sets these itself too)
@@ -123,8 +130,11 @@ set "VICTORY_SKIP_PIPELINES=02384a60fda6f2d0"
 for /f "usebackq delims=" %%L in ("%_here%scripts\rt_work_off_hashes.txt") do set "VICTORY_SKIP_PIPELINES=%%L,02384a60fda6f2d0"
 :turbo_done
 
-rem --- Log: warnings, and the frame line (fps, preparing, card) once a second.
-if not defined VICTORY_LOG if not defined RUST_LOG set "VICTORY_LOG=warn,victory_gpu::host=info"
+rem --- Log: warnings, the frame line (fps, preparing, card) every few seconds,
+rem and when the PC's memory runs short and comes back. diag: the diagnostics
+rem lines too (memory by kind and its map, page faults, threads' time).
+if /i "%_mode%"=="diag" if not defined VICTORY_LOG if not defined RUST_LOG set "VICTORY_LOG=warn,victory_gpu::host=info,victory_gpu::residency=info,victory_gpu::copystat=info"
+if not defined VICTORY_LOG if not defined RUST_LOG set "VICTORY_LOG=warn,victory_gpu::host=info,victory_gpu::residency=info"
 if not defined VICTORY_LOG_FILE if not defined VICTORY_LOG_DIR set "VICTORY_LOG_DIR=%_here%logs"
 
 if /i "%_mode%"=="warm" goto :warm
@@ -143,7 +153,7 @@ echo Set VICTORY_GAME_DIR, or game_dir in victory.toml beside this file. 1>&2
 exit /b 2
 
 :no_runner
-echo %runner% not found: run Build.cmd first. 1>&2
+echo %runner% not found: run Build.cmd first (Build.cmd diag for the diagnostics build). 1>&2
 exit /b 2
 
 :bad_console
@@ -151,5 +161,5 @@ echo VICTORY_CONSOLE must be series-s or series-x. 1>&2
 exit /b 2
 
 :usage
-echo Usage: Play-RTX4050.cmd [normal ^| turbo ^| warm] 1>&2
+echo Usage: Play-RTX4050.cmd [normal ^| turbo ^| warm ^| diag] 1>&2
 exit /b 2
