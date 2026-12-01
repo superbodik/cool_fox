@@ -40,7 +40,14 @@ NVIDIA до 10 ГБ из заметок репозитория (`scripts/play-pr
 
 `git pull` и сборка `target\release\victory.exe` так же, как это делает AmericasLauncher.
 
-## Установка
+## Готовая сборка (релиз)
+
+На странице [Releases](https://github.com/superbodik/cool_fox/releases) скачай
+`cool_fox-windows-x64.zip`, распакуй в любую папку (например `C:\cool_fox`) и запусти
+`Play-RTX4050.cmd`. Собирать ничего не нужно. Релиз собирает GitHub Actions
+(`.github/workflows/release.yml`), когда в репозиторий пушится тег `v…`.
+
+## Сборка из исходников
 
 ```bat
 git clone https://github.com/superbodik/cool_fox C:\cool_fox
@@ -56,7 +63,7 @@ Play-RTX4050.cmd
 ## Обновление
 
 1. На странице форка на GitHub: **Sync fork → Update branch** (подтянуть новые коммиты DoubleGhosty).
-2. `Build.cmd`, потом `Play-RTX4050.cmd warm`.
+2. `Build.cmd`, потом `Play-RTX4050.cmd warm`. Или новый тег `v…` → новый релиз.
 
 Если обновление меняет переводчик шейдеров, первый запуск после него долго переводит
 шейдеры заново. Это нормально, сторож игры при этом не сработает.
