@@ -7,7 +7,12 @@ rem AmericasLauncher does (stable MSVC Rust, release profile).
 rem
 rem Needs Git, Rust (rustup) and the Visual Studio C++ Build Tools, which
 rem AmericasLauncher has installed already. Then: Play-RTX4050.cmd
+rem
+rem   Build.cmd diag    also builds the diagnostics build, target\diag\victory.exe
+rem                     (Play-RTX4050.cmd diag)
 rem ==========================================================================
+set "_diag="
+if /i "%~1"=="diag" set "_diag=1"
 cd /d "%~dp0"
 where git >nul 2>&1
 if errorlevel 1 goto :build
@@ -25,6 +30,13 @@ if errorlevel 1 exit /b 1
 echo === Building victory.exe (several minutes) ===
 cargo +stable-x86_64-pc-windows-msvc build --release --locked -p victory
 if errorlevel 1 exit /b 1
+if not defined _diag goto :built
+echo === Building the diagnostics build (several minutes more) ===
+cargo +stable-x86_64-pc-windows-msvc build --locked --profile diag -p victory --features diagnostics
+if errorlevel 1 exit /b 1
+echo Built: %~dp0target\diag\victory.exe
+
+:built
 echo.
 echo Built: %~dp0target\release\victory.exe
 echo Next: Play-RTX4050.cmd   (or: Play-RTX4050.cmd turbo)

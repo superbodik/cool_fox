@@ -33,6 +33,11 @@ jobs:
       - name: Build victory (release)
         run: cargo build --release --locked -p victory
 
+      # superbodik's fork: the diagnostics build too, for Play-RTX4050.cmd diag
+      # (the memory by kind and its map, page faults, the title threads' time).
+      - name: Build victory (diagnostics)
+        run: cargo build --locked --profile diag -p victory --features diagnostics
+
       - name: Package release archive
         shell: pwsh
         run: |
@@ -47,7 +52,10 @@ jobs:
 
           Copy-Item 'target\release\victory.exe' (Join-Path $stage 'target\release\victory.exe')
           Copy-Item 'Play-*.cmd' $stage
-          # superbodik's fork: its notes, and the hash list Play-RTX4050.cmd turbo reads.
+          # superbodik's fork: the diagnostics build, its notes, and the hash
+          # list Play-RTX4050.cmd turbo reads.
+          New-Item -ItemType Directory -Force (Join-Path $stage 'target\diag') | Out-Null
+          Copy-Item 'target\diag\victory.exe' (Join-Path $stage 'target\diag\victory.exe')
           Copy-Item 'FORK.md' $stage
           New-Item -ItemType Directory -Force (Join-Path $stage 'scripts') | Out-Null
           Copy-Item 'scripts\rt_work_off_hashes.txt' (Join-Path $stage 'scripts\rt_work_off_hashes.txt')
