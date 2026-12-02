@@ -69,9 +69,11 @@ rem 1280x720 out; the title renders 2/3 of it (853x480) and upscales.
 if not defined VICTORY_OUTPUT set "VICTORY_OUTPUT=1280x720"
 
 rem --- Card memory of a 6 GB NVIDIA card (figures: scripts\play-proton.sh)
-rem Big textures leave out their largest level, a quarter of their bytes each
-rem (8 GB card: the oldest texture due waited 8 frames instead of 55).
-if not defined VICTORY_TEXTURE_DROP_MIPS set "VICTORY_TEXTURE_DROP_MIPS=1"
+rem Big textures leave out their two largest levels, a sixteenth of their
+rem bytes each. With one level the card stood full (4.9 of 5.0 GB) the whole
+rem of the diag run of 2026-12-02; with two, 3.8 GB, and the prologue's
+rem textures still look right at 853x480.
+if not defined VICTORY_TEXTURE_DROP_MIPS set "VICTORY_TEXTURE_DROP_MIPS=2"
 rem Textures in blocks of 16 MiB, not 64: less memory stranded in half-empty
 rem blocks (RTX 5060 8 GB: 93-101 ms a frame instead of 111-280).
 if not defined VICTORY_TEXTURE_BLOCK_MB set "VICTORY_TEXTURE_BLOCK_MB=16"
@@ -87,6 +89,18 @@ rem spare (a shot took 1,000-1,200 ms a frame while they ran, 830-950 after).
 if not defined VICTORY_D3D12_BACKGROUND set "VICTORY_D3D12_BACKGROUND=0"
 rem The pipelines the title creates are written down, for "warm".
 if not defined VICTORY_PIPELINE_BOOK set "VICTORY_PIPELINE_BOOK=1"
+
+rem --- The PC's memory: 16 GB of RAM (diag runs of 2026-12-02)
+rem The frame rate follows the page faults: under 6,000 a frame the
+rem prologue ran about 6 fps (up to 10), over 30,000 1-2 fps, and the PC had
+rem 100-700 MB free. Windows of title memory (host copies the card reads)
+rem are cut on a 256 KiB grid, not 4 MiB, and a window asked for without a
+rem length is only its cell's tail: windows 2.3-3.6 GB to 1.4-1.9 GB. With
+rem the textures above, and fewer programs open: private 16.9 to 14.7 GB,
+rem shared with the card 5.1 to 4.3 GB, page faults 13,500 to 5,100 a frame,
+rem 2.3 to 3.1 fps (medians). Close what you can before playing.
+if not defined VICTORY_WINDOW_KB set "VICTORY_WINDOW_KB=256"
+if not defined VICTORY_WINDOW_TAILS set "VICTORY_WINDOW_TAILS=1"
 
 rem --- As Play-VIctory.cmd (its NVIDIA-safe values, AmericasLauncher's preset)
 if not defined VICTORY_AMBIENT_AIR set "VICTORY_AMBIENT_AIR=1.5"
